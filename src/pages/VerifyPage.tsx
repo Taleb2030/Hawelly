@@ -5,7 +5,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useMe } from '../auth/AuthProvider';
 import { TopBar } from '../components/common';
-import { CameraIcon, ClipIcon, CloseIcon } from '../components/icons';
+import { CameraIcon, ClipIcon, CloseIcon, LockIcon } from '../components/icons';
 import { Button, Card, ErrorBox, Field, Input, Notice, Select } from '../components/ui';
 import { useAction } from '../hooks/useAsync';
 import { AppError, rpc, uploadFile } from '../lib/api';
@@ -84,16 +84,16 @@ export function VerifyPage() {
               <Field label={t('verify.otherCode')}>{(id) => <Input id={id} value={otherCode} onChange={(e) => setOtherCode(e.target.value)} inputMode="tel" dir="ltr" placeholder="+33" />}</Field>
             </div>
           )}
-          <p className="ltr-nums mt-2 text-xs text-slate-500">{digits ? whatsapp : ''}</p>
-          {number && !numberOk && <p className="text-xs text-red-600">{t('verify.invalidNumber')}</p>}
+          <p className="ltr-nums mt-2 text-xs text-muted">{digits ? whatsapp : ''}</p>
+          {number && !numberOk && <p className="text-xs text-danger">{t('verify.invalidNumber')}</p>}
         </Card>
 
         <Card title={t('verify.photos')}>
-          <p className="mb-3 text-xs text-slate-500">{t('verify.photosHint')}</p>
+          <p className="mb-3 text-xs text-muted">{t('verify.photosHint')}</p>
           {photos.length > 0 && (
             <div className="mb-3 grid grid-cols-3 gap-2">
               {photos.map((p) => (
-                <div key={p.id} className="relative overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200">
+                <div key={p.id} className="relative overflow-hidden rounded-lg bg-surface-2 ring-1 ring-border">
                   <img src={p.url} alt="" className="aspect-[3/4] w-full object-cover" />
                   {stage === 'idle' && (
                     <button type="button" onClick={() => setPhotos((ps) => ps.filter((x) => x.id !== p.id))} className="absolute end-1 top-1 rounded-full bg-slate-900/70 p-1 text-white" aria-label={t('common.remove')}>
@@ -112,7 +112,7 @@ export function VerifyPage() {
           )}
         </Card>
 
-        <Notice tone="warning">🔒 {t('verify.notice')}</Notice>
+        <Notice tone="warning"><span className="flex gap-2"><LockIcon className="mt-0.5 size-4 shrink-0" />{t('verify.notice')}</span></Notice>
         <ErrorBox error={error} />
         <Button type="submit" variant="primary" className="w-full py-3" loading={busy} disabled={!canSubmit}>
           {stage === 'uploading' ? t('verify.uploading') : t('verify.submit')}

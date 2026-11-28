@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fmtClock } from '../lib/format';
+import { useStaggerIn } from '../lib/motion';
 import { BackIcon } from './icons';
 import { Spinner, cx } from './ui';
 
@@ -11,17 +12,17 @@ export function TopBar({ title, back, actions }: { title: ReactNode; back?: bool
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-slate-200 bg-white/95 px-3 py-3 backdrop-blur">
+    <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-surface/95 px-3 py-3 backdrop-blur">
       {back && (
         <button
           onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
-          className="rounded-full p-1.5 text-slate-600 hover:bg-slate-100"
+          className="rounded-full p-1.5 text-foreground-2 hover:bg-surface-2"
           aria-label={t('common.back')}
         >
           <BackIcon className="size-5 rtl:rotate-180" />
         </button>
       )}
-      <h1 className="min-w-0 flex-1 truncate text-lg font-bold text-slate-900">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-lg font-bold text-foreground">{title}</h1>
       {actions}
     </header>
   );
@@ -48,7 +49,7 @@ export function Countdown({ until, onExpire, className }: { until: string; onExp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [end]);
   const urgent = left < 300;
-  return <span className={cx('ltr-nums font-mono font-semibold tabular-nums', urgent ? 'text-red-600' : 'text-slate-800', className)}>{fmtClock(left)}</span>;
+  return <span className={cx('ltr-nums font-mono font-semibold tabular-nums', urgent ? 'text-danger' : 'text-foreground', className)}>{fmtClock(left)}</span>;
 }
 
 /** اسحب للأسفل لإعادة التحميل (للهاتف) */
@@ -79,7 +80,7 @@ export function PullToRefresh({ onRefresh, children }: { onRefresh: () => Promis
         }
       }}
     >
-      <div className="flex items-end justify-center overflow-hidden text-xs text-slate-500 transition-[height]" style={{ height: pull }}>
+      <div className="flex items-end justify-center overflow-hidden text-xs text-muted transition-[height]" style={{ height: pull }}>
         <span className="flex items-center gap-2 pb-2">
           {busy ? <Spinner className="size-4" /> : pull >= THRESHOLD ? t('common.releaseToRefresh') : t('common.pullToRefresh')}
         </span>
@@ -93,5 +94,12 @@ export function PullToRefresh({ onRefresh, children }: { onRefresh: () => Promis
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   const letter = (name.trim()[0] ?? '?').toUpperCase();
   const s = size === 'lg' ? 'size-16 text-2xl' : size === 'sm' ? 'size-9 text-sm' : 'size-11 text-base';
-  return <span className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800', s)}>{letter}</span>;
+  return <span className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-primary-soft font-bold text-link', s)}>{letter}</span>;
+}
+
+/** قائمة تظهر عناصرها بالتتابع عند أول عرض (GSAP، وتتوقف عند "تقليل الحركة") */
+export function AnimatedList({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useStaggerIn(ref, true);
+  return <div ref={ref} className={className}>{children}</div>;
 }

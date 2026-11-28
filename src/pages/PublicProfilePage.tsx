@@ -39,7 +39,7 @@ export function PublicProfilePage() {
                 <Avatar name={data.profile.full_name} size="lg" />
                 <div>
                   <div className="flex items-center gap-1.5 text-lg font-bold">{data.profile.full_name} <VerifiedMark status={data.profile.status} /></div>
-                  <div className="ltr-nums text-sm text-slate-500">@{data.profile.username}</div>
+                  <div className="ltr-nums text-sm text-muted">@{data.profile.username}</div>
                 </div>
               </div>
               <dl>
@@ -48,7 +48,7 @@ export function PublicProfilePage() {
                 <InfoRow label={t('profile.memberSince')}><span className="ltr-nums">{fmtDate(data.profile.created_at, i18n.language)}</span></InfoRow>
               </dl>
             </Card>
-            <h2 className="px-1 font-semibold text-slate-800">{t('profile.openOffers')}</h2>
+            <h2 className="px-1 font-semibold text-foreground">{t('profile.openOffers')}</h2>
             {data.offers.length === 0 ? <Empty>{t('profile.noOpenOffers')}</Empty> : (
               <div className="space-y-3">{data.offers.map((o) => <OfferCard key={o.id} offer={o} onOpen={setSelected} />)}</div>
             )}

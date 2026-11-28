@@ -117,7 +117,13 @@
     "partial": "Partial OK",
     "locked": "In a trade now",
     "myOffer": "My offer",
-    "trades": "{{count}} trades"
+    "trades": "{{count}} trades",
+    "bestNow": "Best rate right now",
+    "openCount": "{{count}} open offers",
+    "noOpen": "No open offers",
+    "forRub": "If you want rubles",
+    "forUm": "If you want ouguiya",
+    "start": "Start"
   },
   "startTrade": {
     "verifyFirst": "You need to verify your account first",
@@ -135,7 +141,7 @@
   },
   "trade": {
     "title": "Buy & sell",
-    "newOffer": "+ New offer",
+    "newOffer": "New offer",
     "tabOffers": "My offers",
     "tabTrades": "My trades",
     "offersEmpty": "You haven't posted any offer yet.",
@@ -213,7 +219,7 @@
     "rejectText": "Reject this trade? The offer will be open to others again.",
     "cancel": "Cancel trade",
     "cancelText": "Cancel this trade? The offer will be open to others again.",
-    "report": "⚠ Report",
+    "report": "Report",
     "reportTitle": "Report a problem",
     "reportText": "Describe the problem clearly. The committee will review the chat and the screenshots from both sides before any decision.",
     "reportSubmit": "Send report",

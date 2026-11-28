@@ -7,6 +7,7 @@ import { fmtNumber, otherCurrency, toNewUm } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { Currency, Trade } from '../lib/types';
 import { Countdown } from './common';
+import { AlertIcon, ClockIcon } from './icons';
 import { Amount, Button, ErrorBox, Modal, Notice, StarInput, TextArea, TradeStatusBadge, cx } from './ui';
 
 type Props = {
@@ -64,48 +65,48 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
   const rubAmount = have === 'RUB' ? trade.amount : trade.counter_amount;
 
   return (
-    <section className="border-b border-slate-200 bg-white px-3 py-2.5 shadow-sm">
+    <section className="border-b border-border bg-surface px-3 py-2.5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-sm font-semibold text-slate-900">
+        <p className="text-sm font-semibold text-foreground">
           <span className="ltr-nums">{fmtNumber(rubAmount)}</span> {t('currency.RUB')} ⇄ <span className="ltr-nums">{fmtNumber(umAmount)}</span> {t('currency.UM')}
-          <span className="font-normal text-slate-500"> (<span className="ltr-nums">{fmtNumber(toNewUm(umAmount))}</span> {t('currency.newUm')}) · <span className="ltr-nums">{t('tradeCard.rate', { rate: fmtNumber(trade.rate, 4) })}</span></span>
+          <span className="font-normal text-muted"> (<span className="ltr-nums">{fmtNumber(toNewUm(umAmount))}</span> {t('currency.newUm')}) · <span>{t('tradeCard.rate', { rate: fmtNumber(trade.rate, 4) })}</span></span>
         </p>
         {trade.status === 'active' && !expired ? (
-          <span className="flex items-center gap-1 text-sm">⏱ <Countdown until={trade.expires_at} onExpire={() => { setExpired(true); window.setTimeout(onChanged, 4000); }} /></span>
+          <span className="flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-sm"><ClockIcon className="size-4 text-muted" /><Countdown until={trade.expires_at} onExpire={() => { setExpired(true); window.setTimeout(onChanged, 4000); }} /></span>
         ) : (
-          trade.status === 'active' ? <span className="text-sm font-medium text-amber-700">{t('system.trade_expired')}</span> : <TradeStatusBadge status={trade.status} />
+          trade.status === 'active' ? <span className="text-sm font-medium text-warning">{t('system.trade_expired')}</span> : <TradeStatusBadge status={trade.status} />
         )}
       </div>
 
       <div className="mt-1.5 grid grid-cols-2 gap-2 text-xs">
-        <div><span className="text-slate-500">{t('tradeCard.youSend')}: </span><Amount value={isOwner ? trade.amount : trade.counter_amount} currency={isOwner ? have : other} className="inline-flex text-xs" /></div>
-        <div><span className="text-slate-500">{t('tradeCard.youReceive')}: </span><Amount value={isOwner ? trade.counter_amount : trade.amount} currency={isOwner ? other : have} className="inline-flex text-xs" /></div>
+        <div><span className="text-muted">{t('tradeCard.youSend')}: </span><Amount value={isOwner ? trade.amount : trade.counter_amount} currency={isOwner ? have : other} className="inline-flex text-xs" /></div>
+        <div><span className="text-muted">{t('tradeCard.youReceive')}: </span><Amount value={isOwner ? trade.counter_amount : trade.amount} currency={isOwner ? other : have} className="inline-flex text-xs" /></div>
       </div>
 
       {trade.status === 'active' && (
         <p className="mt-1.5 text-xs">
-          <span className={myConfirmed ? 'text-emerald-700' : 'text-slate-500'}>{myConfirmed ? t('tradeCard.youConfirmed') : t('tradeCard.youNotConfirmed')}</span>
-          <span className="text-slate-300"> · </span>
-          <span className={otherConfirmed ? 'text-emerald-700' : 'text-slate-500'}>{otherConfirmed ? t('tradeCard.otherConfirmed', { name: otherName }) : t('tradeCard.waitingFor', { name: otherName })}</span>
+          <span className={myConfirmed ? 'text-success' : 'text-muted'}>{myConfirmed ? t('tradeCard.youConfirmed') : t('tradeCard.youNotConfirmed')}</span>
+          <span className="text-border"> · </span>
+          <span className={otherConfirmed ? 'text-success' : 'text-muted'}>{otherConfirmed ? t('tradeCard.otherConfirmed', { name: otherName }) : t('tradeCard.waitingFor', { name: otherName })}</span>
         </p>
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {active && !myConfirmed && <Button size="sm" variant="success" onClick={() => setDialog('confirm')}>✔ {t('tradeCard.confirm')}</Button>}
         {active && (isOwner
-          ? <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setDialog('reject')}>{t('tradeCard.reject')}</Button>
-          : <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setDialog('cancel')}>{t('tradeCard.cancel')}</Button>)}
-        <Button size="sm" variant="ghost" className="ms-auto text-amber-700" onClick={() => { setReportText(''); setDialog('report'); }}>{t('tradeCard.report')}</Button>
+          ? <Button size="sm" variant="ghost" className="!text-danger" onClick={() => setDialog('reject')}>{t('tradeCard.reject')}</Button>
+          : <Button size="sm" variant="ghost" className="!text-danger" onClick={() => setDialog('cancel')}>{t('tradeCard.cancel')}</Button>)}
+        <Button size="sm" variant="ghost" className="ms-auto !text-warning" onClick={() => { setReportText(''); setDialog('report'); }}><AlertIcon className="size-4" />{t('tradeCard.report')}</Button>
       </div>
 
       {trade.status === 'completed' && myRating === 0 && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2">
-          <span className="text-sm font-medium text-amber-900">{t('tradeCard.rateTitle', { name: otherName })}</span>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2">
+          <span className="text-sm font-medium text-warning">{t('tradeCard.rateTitle', { name: otherName })}</span>
           <StarInput value={stars} onChange={submitRating} disabled={rate.busy} />
           <ErrorBox error={rate.error} />
         </div>
       )}
-      {trade.status === 'completed' && !!myRating && <p className="mt-1 text-xs text-slate-500">{t('tradeCard.rated')} · <span className="text-amber-500">{'★'.repeat(myRating)}</span></p>}
+      {trade.status === 'completed' && !!myRating && <p className="mt-1 text-xs text-muted">{t('tradeCard.rated')} · <span className="text-amber-500">{'★'.repeat(myRating)}</span></p>}
       {reported && <div className="mt-2"><Notice tone="success">{t('tradeCard.reported')}</Notice></div>}
 
       {/* نوافذ التأكيد */}
@@ -126,7 +127,7 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
           </>
         }
       >
-        <p className={cx('text-sm', dialog === 'confirm' ? 'font-medium text-slate-900' : 'text-slate-700')}>
+        <p className={cx('text-sm', dialog === 'confirm' ? 'font-medium text-foreground' : 'text-foreground-2')}>
           {dialog === 'confirm' ? t('tradeCard.confirmText') : dialog === 'reject' ? t('tradeCard.rejectText') : t('tradeCard.cancelText')}
         </p>
         <ErrorBox error={action.error} />
@@ -153,7 +154,7 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
           </>
         }
       >
-        <p className="text-sm text-slate-600">{t('tradeCard.reportText')}</p>
+        <p className="text-sm text-foreground-2">{t('tradeCard.reportText')}</p>
         <TextArea value={reportText} onChange={(e) => setReportText(e.target.value)} maxLength={2000} className="min-h-32" />
         <ErrorBox error={action.error} />
       </Modal>

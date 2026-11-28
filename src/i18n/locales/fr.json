@@ -117,7 +117,13 @@
     "partial": "Partiel accepté",
     "locked": "En transaction",
     "myOffer": "Mon offre",
-    "trades": "{{count}} transactions"
+    "trades": "{{count}} transactions",
+    "bestNow": "Meilleur taux actuel",
+    "openCount": "{{count}} offres ouvertes",
+    "noOpen": "Aucune offre ouverte",
+    "forRub": "Pour obtenir des roubles",
+    "forUm": "Pour obtenir des ouguiyas",
+    "start": "Démarrer"
   },
   "startTrade": {
     "verifyFirst": "Vous devez d'abord vérifier votre compte",
@@ -135,7 +141,7 @@
   },
   "trade": {
     "title": "Achat & vente",
-    "newOffer": "+ Nouvelle offre",
+    "newOffer": "Nouvelle offre",
     "tabOffers": "Mes offres",
     "tabTrades": "Mes transactions",
     "offersEmpty": "Vous n'avez encore publié aucune offre.",
@@ -213,7 +219,7 @@
     "rejectText": "Refuser cette transaction ? L'offre sera de nouveau ouverte aux autres.",
     "cancel": "Annuler la transaction",
     "cancelText": "Annuler cette transaction ? L'offre sera de nouveau ouverte aux autres.",
-    "report": "⚠ Signaler",
+    "report": "Signaler",
     "reportTitle": "Signaler un problème",
     "reportText": "Décrivez clairement le problème. Le comité examinera la discussion et les captures des deux parties avant toute décision.",
     "reportSubmit": "Envoyer le signalement",

@@ -272,7 +272,7 @@ export function ChatPage() {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-[#efeae2]">
+    <div className="flex h-dvh flex-col chat-wallpaper">
       <TopBar
         back="/chat"
         title={
@@ -282,7 +282,7 @@ export function ChatPage() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 truncate text-base">{other.full_name} <VerifiedMark status={other.status} /></span>
                 <span className="block text-xs font-normal">
-                  {typing ? <span className="text-emerald-600">{t('chat.typing')}</span> : <Stars avg={other.rating_avg} count={other.rating_count} />}
+                  {typing ? <span className="text-success">{t('chat.typing')}</span> : <Stars avg={other.rating_avg} count={other.rating_count} />}
                 </span>
               </span>
             </Link>
@@ -299,7 +299,7 @@ export function ChatPage() {
         }}
         className="flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-3 py-3"
       >
-        <div className="mx-auto mb-2 max-w-xs rounded-lg bg-amber-50/95 px-3 py-2 text-center text-xs text-amber-900 shadow-sm">{t('chat.start')}</div>
+        <div className="mx-auto mb-2 max-w-xs rounded-lg bg-warning-soft/95 px-3 py-2 text-center text-xs text-warning shadow-sm">{t('chat.start')}</div>
         {error && <ErrorBox error={error} onRetry={load} />}
         {all.map((m, i) => {
           const newDay = i === 0 || dayKey(all[i - 1].created_at) !== dayKey(m.created_at);
@@ -307,13 +307,13 @@ export function ChatPage() {
             <Fragment key={m.id}>
               {newDay && (
                 <div className="flex justify-center py-1">
-                  <span className="rounded-lg bg-white/90 px-3 py-0.5 text-xs text-slate-600 shadow-sm">{dayLabel(m.created_at)}</span>
+                  <span className="rounded-lg bg-surface/90 px-3 py-0.5 text-xs text-foreground-2 shadow-sm">{dayLabel(m.created_at)}</span>
                 </div>
               )}
-              <div id={`msg-${m.id}`} className={cx('rounded-xl transition-colors duration-500', highlight === m.id && 'bg-brand-600/15')}>
+              <div id={`msg-${m.id}`} className={cx('rounded-xl transition-colors duration-500', highlight === m.id && 'bg-primary/15')}>
                 {m.type === 'system' ? (
                   <div className="flex justify-center py-0.5">
-                    <span className="rounded-lg bg-slate-200/90 px-3 py-1 text-xs text-slate-700">
+                    <span className="rounded-lg bg-surface-2/90 px-3 py-1 text-xs text-foreground-2">
                       {systemText(m)} · <span className="ltr-nums">{fmtTime(m.created_at, i18n.language)}</span>
                     </span>
                   </div>

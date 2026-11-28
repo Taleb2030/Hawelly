@@ -1,26 +1,33 @@
 // الشاشات قبل الدخول (02 §2) + تغيير كلمة المرور + شاشة الحظر
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthProvider';
+import { BanIcon } from '../components/icons';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { Button, ErrorBox, Field, Input, Notice } from '../components/ui';
 import { useAction } from '../hooks/useAsync';
 import { AppError, rpc, toAppError } from '../lib/api';
+import { useStaggerIn } from '../lib/motion';
 import { supabase, USERNAME_RE } from '../lib/supabase';
 
 function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
+  const root = useRef<HTMLDivElement>(null);
+  useStaggerIn(root, true);
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-brand-50 to-slate-50 px-4 py-8" style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))' }}>
-      <div className="w-full max-w-sm">
-        <div className="mb-5 flex flex-col items-center gap-2 text-center">
-          <img src="/icons/icon-192.png" alt="" className="size-16 rounded-2xl shadow-sm" />
-          <div className="text-2xl font-bold text-slate-900">{t('app.name')}</div>
-          <div className="text-sm text-slate-500">{t('app.tagline')}</div>
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-8" style={{ paddingTop: 'max(2rem, env(safe-area-inset-top))' }}>
+      <div className="auth-backdrop" aria-hidden />
+      <div ref={root} className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <img src="/icons/icon-192.png" alt="" className="size-20 rounded-[1.6rem] shadow-float ring-4 ring-surface/60" />
+          <div>
+            <div className="text-3xl font-bold tracking-tight text-foreground">{t('app.name')}</div>
+            <div className="mt-1 text-sm text-foreground-2">{t('app.tagline')}</div>
+          </div>
         </div>
-        {children}
-        <div className="mt-5 flex justify-center"><LanguageSwitcher /></div>
+        <div className="rounded-3xl bg-surface/85 shadow-float ring-1 ring-border/60 backdrop-blur-xl">{children}</div>
+        <div className="mt-6 flex justify-center"><LanguageSwitcher /></div>
       </div>
     </div>
   );
@@ -44,7 +51,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <form onSubmit={submit} className="space-y-4 p-6">
         <h1 className="text-lg font-semibold">{t('login.title')}</h1>
         <Field label={t('login.username')}>
           {(id) => <Input id={id} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} dir="ltr" required />}
@@ -55,13 +62,13 @@ export function LoginPage() {
         {invalid && <Notice tone="danger">{t('login.invalid')}</Notice>}
         <ErrorBox error={error} />
         <Button type="submit" variant="primary" className="w-full py-3" loading={busy}>{t('login.submit')}</Button>
-        <button type="button" onClick={() => setShowForgot((v) => !v)} className="block w-full text-center text-sm text-slate-500 underline-offset-2 hover:underline">
+        <button type="button" onClick={() => setShowForgot((v) => !v)} className="block w-full text-center text-sm text-muted underline-offset-2 hover:underline">
           {t('login.forgot')}
         </button>
         {showForgot && <Notice>{t('login.forgotText')}</Notice>}
       </form>
-      <p className="mt-4 text-center text-sm text-slate-600">
-        {t('login.noAccount')} <Link to="/signup" className="font-semibold text-brand-700">{t('login.createAccount')}</Link>
+      <p className="border-t border-border/60 px-6 py-4 text-center text-sm text-foreground-2">
+        {t('login.noAccount')} <Link to="/signup" className="font-semibold text-link">{t('login.createAccount')}</Link>
       </p>
     </AuthLayout>
   );
@@ -108,15 +115,15 @@ export function SignupPage() {
 
   return (
     <AuthLayout>
-      <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <form onSubmit={submit} className="space-y-4 p-6">
         <h1 className="text-lg font-semibold">{t('signup.title')}</h1>
-        <Field label={t('signup.fullName')} hint={<span className="font-medium text-amber-700">{t('signup.fullNameHint')}</span>}>
+        <Field label={t('signup.fullName')} hint={<span className="font-medium text-warning">{t('signup.fullNameHint')}</span>}>
           {(id) => <Input id={id} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" maxLength={100} required />}
         </Field>
         <Field
           label={t('signup.username')}
           error={usernameMsg}
-          hint={available ? <span className="text-emerald-700">{t('signup.usernameAvailable')}</span> : t('signup.usernameHint')}
+          hint={available ? <span className="text-success">{t('signup.usernameAvailable')}</span> : t('signup.usernameHint')}
         >
           {(id) => <Input id={id} value={username} onChange={(e) => setUsername(e.target.value.toLowerCase().trim())} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} dir="ltr" maxLength={20} required />}
         </Field>
@@ -129,8 +136,8 @@ export function SignupPage() {
         <ErrorBox error={error} />
         <Button type="submit" variant="primary" className="w-full py-3" loading={busy} disabled={!canSubmit}>{t('signup.submit')}</Button>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-600">
-        {t('signup.haveAccount')} <Link to="/login" className="font-semibold text-brand-700">{t('signup.login')}</Link>
+      <p className="border-t border-border/60 px-6 py-4 text-center text-sm text-foreground-2">
+        {t('signup.haveAccount')} <Link to="/login" className="font-semibold text-link">{t('signup.login')}</Link>
       </p>
     </AuthLayout>
   );
@@ -184,7 +191,7 @@ export function ForcedPasswordPage() {
   const { signOut } = useAuth();
   return (
     <AuthLayout>
-      <div className="space-y-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <div className="space-y-3 p-6">
         <h1 className="text-lg font-semibold">{t('changePassword.title')}</h1>
         <ChangePasswordForm forced />
         <Button variant="ghost" className="w-full" onClick={signOut}>{t('profile.signOut')}</Button>
@@ -199,10 +206,10 @@ export function BannedPage() {
   const { signOut } = useAuth();
   return (
     <AuthLayout>
-      <div className="space-y-4 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-red-200">
-        <div className="text-4xl">⛔</div>
-        <h1 className="text-xl font-bold text-red-700">{t('banned.title')}</h1>
-        <p className="text-slate-700">{t('banned.text')}</p>
+      <div className="space-y-4 p-6 text-center">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-danger-soft text-danger"><BanIcon className="size-8" /></div>
+        <h1 className="text-xl font-bold text-danger">{t('banned.title')}</h1>
+        <p className="text-foreground-2">{t('banned.text')}</p>
         <Button variant="ghost" className="w-full" onClick={signOut}>{t('profile.signOut')}</Button>
       </div>
     </AuthLayout>

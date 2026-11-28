@@ -26,7 +26,7 @@ const STATUS_DOT: Record<TradeStatus, string> = {
   active: 'bg-emerald-500',
   completed: 'bg-sky-500',
   rejected: 'bg-red-500',
-  cancelled: 'bg-slate-400',
+  cancelled: 'bg-muted',
   expired: 'bg-amber-500',
 };
 
@@ -59,7 +59,7 @@ export function ChatListPage() {
       <TopBar title={t('chat.title')} />
       <ErrorBox error={error} onRetry={reload} />
       {loading && !data ? <Loading /> : !data?.convs.length ? <Empty>{t('chat.empty')}</Empty> : (
-        <ul className="divide-y divide-slate-100 bg-white">
+        <ul className="divide-y divide-border bg-surface">
           {data.convs.map((c) => {
             const tr = data.trades[c.trade_id];
             if (!tr) return null;
@@ -69,21 +69,21 @@ export function ChatListPage() {
               : c.last_type ? `${c.last_sender_id === me.id ? `${t('common.you')}: ` : ''}${preview({ type: c.last_type, body: c.last_body }, t)}` : '';
             return (
               <li key={c.trade_id}>
-                <Link to={`/chat/${c.trade_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                <Link to={`/chat/${c.trade_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
                   <span className="relative">
                     <Avatar name={other?.full_name ?? '?'} />
                     <span className={cx('absolute -bottom-0.5 -end-0.5 size-3.5 rounded-full ring-2 ring-white', STATUS_DOT[tr.status])} title={t(`tradeStatus.${tr.status}`)} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-900">
+                      <span className="flex min-w-0 items-center gap-1.5 font-semibold text-foreground">
                         <span className="truncate">{other?.full_name}</span>
                         {other && <VerifiedMark status={other.status} />}
                       </span>
-                      <span className={cx('ltr-nums shrink-0 text-xs', c.unread ? 'font-semibold text-emerald-600' : 'text-slate-400')}>{timeLabel(c.last_at)}</span>
+                      <span className={cx('ltr-nums shrink-0 text-xs', c.unread ? 'font-semibold text-success' : 'text-muted')}>{timeLabel(c.last_at)}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm text-slate-500">{last}</span>
+                      <span className="truncate text-sm text-muted">{last}</span>
                       {c.unread > 0 && <CountBadge n={c.unread} />}
                     </span>
                   </span>

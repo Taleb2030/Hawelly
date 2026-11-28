@@ -80,9 +80,9 @@ function OfferForm({ existing, editing }: { existing: (Offer & { note: string | 
           <div className="space-y-4">
             {!editing && (
               <div className="space-y-2">
-                <span className="text-sm font-medium text-slate-700">{t('offerForm.have')}</span>
+                <span className="text-sm font-medium text-foreground-2">{t('offerForm.have')}</span>
                 <Segmented<Currency> value={have} onChange={setHave} options={[{ key: 'RUB', label: t('currency.RUB') }, { key: 'UM', label: t('currency.UM') }]} />
-                <p className="text-xs text-slate-500">{t('offerForm.wantAuto', { currency: t(`currency.${other}`) })}</p>
+                <p className="text-xs text-muted">{t('offerForm.wantAuto', { currency: t(`currency.${other}`) })}</p>
               </div>
             )}
 
@@ -95,18 +95,18 @@ function OfferForm({ existing, editing }: { existing: (Offer & { note: string | 
             {amountOk && have === 'UM' && <Amount value={amount} currency="UM" className="-mt-2 text-sm" />}
 
             <div className="space-y-1">
-              <span className="text-sm font-medium text-slate-700">{t('offerForm.rate')}</span>
+              <span className="text-sm font-medium text-foreground-2">{t('offerForm.rate')}</span>
               <div className="flex items-center gap-2">
-                <span className="shrink-0 text-sm text-slate-700">{t('offerForm.ratePrefix')}</span>
+                <span className="shrink-0 text-sm text-foreground-2">{t('offerForm.ratePrefix')}</span>
                 <Input value={rateText} onChange={(e) => setRateText(e.target.value)} inputMode="decimal" dir="ltr" placeholder="4.5" className="text-lg font-semibold" />
-                <span className="shrink-0 text-sm text-slate-700">{t('offerForm.rateSuffix')}</span>
+                <span className="shrink-0 text-sm text-foreground-2">{t('offerForm.rateSuffix')}</span>
               </div>
-              <p className={cx('text-xs', rateText && !rateOk ? 'text-red-600' : 'text-slate-500')}>{rateText && !rateOk ? t('errors.INVALID_RATE') : t('offerForm.rateHint')}</p>
+              <p className={cx('text-xs', rateText && !rateOk ? 'text-danger' : 'text-muted')}>{rateText && !rateOk ? t('errors.INVALID_RATE') : t('offerForm.rateHint')}</p>
             </div>
 
             {amountOk && rateOk && (
-              <div className="flex items-start justify-between gap-2 rounded-xl bg-brand-50 p-3 ring-1 ring-brand-100">
-                <span className="text-sm text-slate-600">{t('offerForm.total')}</span>
+              <div className="flex items-start justify-between gap-2 rounded-xl bg-primary-soft p-3 ring-1 ring-primary-soft">
+                <span className="text-sm text-foreground-2">{t('offerForm.total')}</span>
                 <Amount value={counterAmount(have, amount, rate)} currency={other} className="items-end text-end" />
               </div>
             )}
@@ -115,16 +115,16 @@ function OfferForm({ existing, editing }: { existing: (Offer & { note: string | 
 
         <Card>
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-medium text-slate-700">{t('offerForm.mode')}</legend>
+            <legend className="mb-2 text-sm font-medium text-foreground-2">{t('offerForm.mode')}</legend>
             {[
               { value: false, label: t('offerForm.onePayment'), hint: t('offerForm.onePaymentHint') },
               { value: true, label: t('offerForm.partial'), hint: t('offerForm.partialHint') },
             ].map((o) => (
-              <label key={String(o.value)} className={cx('flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1', partial === o.value ? 'bg-brand-50 ring-brand-600' : 'ring-slate-200')}>
-                <input type="radio" name="mode" checked={partial === o.value} onChange={() => setPartial(o.value)} className="mt-1 accent-brand-700" />
+              <label key={String(o.value)} className={cx('flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1', partial === o.value ? 'bg-primary-soft ring-primary' : 'ring-border')}>
+                <input type="radio" name="mode" checked={partial === o.value} onChange={() => setPartial(o.value)} className="mt-1 accent-primary" />
                 <span>
                   <span className="block text-sm font-semibold">{o.label}</span>
-                  <span className="block text-xs text-slate-500">{o.hint}</span>
+                  <span className="block text-xs text-muted">{o.hint}</span>
                 </span>
               </label>
             ))}
@@ -132,7 +132,7 @@ function OfferForm({ existing, editing }: { existing: (Offer & { note: string | 
         </Card>
 
         <Card>
-          <Field label={<>{t('offerForm.note')} <span className="text-slate-400">({t('common.optional')})</span></>} hint={<span className="ltr-nums">{note.length}/200</span>}>
+          <Field label={<>{t('offerForm.note')} <span className="text-muted">({t('common.optional')})</span></>} hint={<span className="ltr-nums">{note.length}/200</span>}>
             {(id) => <TextArea id={id} value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder={t('offerForm.notePlaceholder')} maxLength={200} className="min-h-20" />}
           </Field>
         </Card>

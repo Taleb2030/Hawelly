@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useMe } from '../auth/AuthProvider';
 import { Avatar, TopBar } from '../components/common';
+import { BellIcon } from '../components/icons';
 import { Button, Card, ErrorBox, InfoRow, Modal, Notice, Segmented, Stars, Toggle, UserStatusBadge, VerifiedMark } from '../components/ui';
 import { useAction } from '../hooks/useAsync';
 import { LANGS, type Lang } from '../i18n';
@@ -56,7 +57,7 @@ export function ProfilePage() {
             <Avatar name={me.full_name} size="lg" />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-lg font-bold"><span className="truncate">{me.full_name}</span> <VerifiedMark status={me.status} /></div>
-              <div className="ltr-nums text-sm text-slate-500">@{me.username}</div>
+              <div className="ltr-nums text-sm text-muted">@{me.username}</div>
             </div>
           </div>
           <dl>
@@ -67,34 +68,34 @@ export function ProfilePage() {
         </Card>
 
         <Card title={t('profile.verification')} actions={<UserStatusBadge status={me.status} />}>
-          {me.status === 'pending' && <p className="text-sm text-slate-600">{t('statusBar.pending')}</p>}
+          {me.status === 'pending' && <p className="text-sm text-foreground-2">{t('statusBar.pending')}</p>}
           {me.status === 'rejected' && reason && <Notice tone="danger">{t('statusBar.rejected', { reason })}</Notice>}
           {(me.status === 'unverified' || me.status === 'rejected') && (
-            <Link to="/profile/verify" className="mt-3 flex w-full items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white">
+            <Link to="/profile/verify" className="mt-3 flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white">
               {me.status === 'unverified' ? t('profile.verify') : t('statusBar.newRequest')}
             </Link>
           )}
-          {me.status === 'verified' && <p className="text-sm text-slate-600">✔ {t('userStatus.verified')}</p>}
+          {me.status === 'verified' && <p className="text-sm text-foreground-2">✔ {t('userStatus.verified')}</p>}
         </Card>
 
         <Card title={t('profile.settings')}>
           <div className="space-y-4">
             <div className="space-y-2">
-              <span className="text-sm font-medium text-slate-700">{t('profile.language')}</span>
+              <span className="text-sm font-medium text-foreground-2">{t('profile.language')}</span>
               <Segmented<Lang> value={(LANGS as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : 'ar'} onChange={changeLanguage} options={LANGS.map((l) => ({ key: l, label: t(`lang.${l}`) }))} />
             </div>
 
-            <div className="space-y-2 border-t border-slate-100 pt-3">
-              <span className="text-sm font-medium text-slate-700">{t('profile.notifications')}</span>
-              {push === 'granted' ? <p className="text-sm text-emerald-700">{t('profile.notificationsOn')}</p>
-                : push === 'denied' ? <p className="text-sm text-slate-500">{t('profile.notificationsDenied')}</p>
-                : push === 'unsupported' ? <p className="text-sm text-slate-500">{t('profile.notificationsUnsupported')}</p>
-                : <Button variant="primary" className="w-full" loading={notif.busy} onClick={turnOnPush}>🔔 {t('profile.enableNotifications')}</Button>}
+            <div className="space-y-2 border-t border-border pt-3">
+              <span className="text-sm font-medium text-foreground-2">{t('profile.notifications')}</span>
+              {push === 'granted' ? <p className="text-sm text-success">{t('profile.notificationsOn')}</p>
+                : push === 'denied' ? <p className="text-sm text-muted">{t('profile.notificationsDenied')}</p>
+                : push === 'unsupported' ? <p className="text-sm text-muted">{t('profile.notificationsUnsupported')}</p>
+                : <Button variant="primary" className="w-full" loading={notif.busy} onClick={turnOnPush}><BellIcon className="size-5" />{t('profile.enableNotifications')}</Button>}
               <ErrorBox error={notif.error} />
               <Toggle checked={me.notify_new_offers} onChange={toggleNewOffers} disabled={settings.busy} label={t('profile.newOffers')} />
             </div>
 
-            <div className="border-t border-slate-100 pt-3">
+            <div className="border-t border-border pt-3">
               {passwordDone && <div className="mb-2"><Notice tone="success">{t('changePassword.done')}</Notice></div>}
               <Button className="w-full" onClick={() => { setPasswordDone(false); setPasswordOpen(true); }}>{t('profile.changePassword')}</Button>
             </div>
@@ -102,7 +103,7 @@ export function ProfilePage() {
           </div>
         </Card>
 
-        <Button variant="ghost" className="w-full text-red-600" onClick={signOut}>{t('profile.signOut')}</Button>
+        <Button variant="ghost" className="w-full !text-danger" onClick={signOut}>{t('profile.signOut')}</Button>
       </div>
 
       <Modal open={passwordOpen} onClose={() => setPasswordOpen(false)} title={t('profile.changePassword')}>
