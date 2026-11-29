@@ -83,7 +83,7 @@ export function ChatListPage() {
                       <span className={cx('ltr-nums shrink-0 text-xs', c.unread ? 'font-semibold text-success' : 'text-muted')}>{timeLabel(c.last_at)}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm text-muted">{last}</span>
+                      <span dir="auto" className="truncate text-start text-sm text-muted">{last}</span>
                       {c.unread > 0 && <CountBadge n={c.unread} />}
                     </span>
                   </span>

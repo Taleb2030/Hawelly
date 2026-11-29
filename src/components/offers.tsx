@@ -81,7 +81,7 @@ export function OfferCard({ offer, onOpen, highlight }: { offer: OfferWithOwner;
           </span>
         )}
       </footer>
-      {offer.note && <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-sm text-foreground-2">{offer.note}</p>}
+      {offer.note && <p dir="auto" className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-start text-sm text-foreground-2">{offer.note}</p>}
     </article>
   );
 }

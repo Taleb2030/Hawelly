@@ -86,7 +86,7 @@ function MyOffers() {
                 <Badge tone={o.allow_partial ? 'teal' : 'slate'}>{o.allow_partial ? t('home.partial') : t('home.onePayment')}</Badge>
                 <span className="ltr-nums text-xs text-muted">{fmtDateTime(o.created_at, i18n.language)}</span>
               </div>
-              {o.note && <p className="mt-2 text-sm text-foreground-2">{o.note}</p>}
+              {o.note && <p dir="auto" className="mt-2 text-start text-sm text-foreground-2">{o.note}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {o.status === 'open' && (
                   <>

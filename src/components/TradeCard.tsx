@@ -65,7 +65,8 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
   const rubAmount = have === 'RUB' ? trade.amount : trade.counter_amount;
 
   return (
-    <section className="border-b border-border bg-surface px-3 py-2.5 shadow-sm">
+    <div className="px-2.5 pt-2">
+    <section className="rounded-2xl bg-surface/95 px-3.5 py-3 shadow-card ring-1 ring-border/70 backdrop-blur-xl">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-semibold text-foreground">
           <span className="ltr-nums">{fmtNumber(rubAmount)}</span> {t('currency.RUB')} ⇄ <span className="ltr-nums">{fmtNumber(umAmount)}</span> {t('currency.UM')}
@@ -78,9 +79,9 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
         )}
       </div>
 
-      <div className="mt-1.5 grid grid-cols-2 gap-2 text-xs">
-        <div><span className="text-muted">{t('tradeCard.youSend')}: </span><Amount value={isOwner ? trade.amount : trade.counter_amount} currency={isOwner ? have : other} className="inline-flex text-xs" /></div>
-        <div><span className="text-muted">{t('tradeCard.youReceive')}: </span><Amount value={isOwner ? trade.counter_amount : trade.amount} currency={isOwner ? other : have} className="inline-flex text-xs" /></div>
+      <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+        <div className="rounded-xl bg-surface-2 px-2.5 py-1.5"><span className="text-muted">{t('tradeCard.youSend')}: </span><Amount value={isOwner ? trade.amount : trade.counter_amount} currency={isOwner ? have : other} className="inline-flex text-xs" /></div>
+        <div className="rounded-xl bg-primary-soft px-2.5 py-1.5"><span className="text-muted">{t('tradeCard.youReceive')}: </span><Amount value={isOwner ? trade.counter_amount : trade.amount} currency={isOwner ? other : have} className="inline-flex text-xs" /></div>
       </div>
 
       {trade.status === 'active' && (
@@ -159,5 +160,6 @@ export function TradeCard({ trade, have, meId, otherName, onChanged }: Props) {
         <ErrorBox error={action.error} />
       </Modal>
     </section>
+    </div>
   );
 }

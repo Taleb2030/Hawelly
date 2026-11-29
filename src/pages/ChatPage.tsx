@@ -6,6 +6,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useMe } from '../auth/AuthProvider';
 import { Composer, MessageBubble, type ChatMessage } from '../components/chat';
 import { Avatar, TopBar } from '../components/common';
+import { LockIcon } from '../components/icons';
 import { ImageViewer } from '../components/ImageViewer';
 import { TradeCard } from '../components/TradeCard';
 import { Empty, ErrorBox, Loading, Stars, VerifiedMark, cx } from '../components/ui';
@@ -15,6 +16,16 @@ import { fmtDate, fmtTime } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { Currency, Message, ProfileLite, Trade } from '../lib/types';
 import type { Recording } from '../services/recorder';
+
+/** لون النقطة بجانب رسائل النظام */
+const SYSTEM_DOT: Record<string, string> = {
+  trade_completed: 'bg-success',
+  owner_confirmed: 'bg-success',
+  taker_confirmed: 'bg-success',
+  trade_rejected: 'bg-danger',
+  trade_cancelled: 'bg-danger',
+  trade_expired: 'bg-warning',
+};
 
 const MSG_COLUMNS = 'id, trade_id, sender_id, type, body, media_path, duration_sec, reply_to_id, system_event, read_at, created_at';
 
@@ -297,30 +308,36 @@ export function ChatPage() {
           const el = e.currentTarget;
           nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
         }}
-        className="flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-3 py-3"
+        className="flex-1 overflow-y-auto overscroll-contain px-3 pt-2 pb-3"
       >
-        <div className="mx-auto mb-2 max-w-xs rounded-lg bg-warning-soft/95 px-3 py-2 text-center text-xs text-warning shadow-sm">{t('chat.start')}</div>
+        <div className="mx-auto my-2 flex max-w-xs items-start gap-2 rounded-2xl bg-accent-soft/95 px-3 py-2 text-xs leading-relaxed text-accent-text shadow-sm"><LockIcon className="mt-0.5 size-3.5 shrink-0" />{t('chat.start')}</div>
         {error && <ErrorBox error={error} onRetry={load} />}
         {all.map((m, i) => {
-          const newDay = i === 0 || dayKey(all[i - 1].created_at) !== dayKey(m.created_at);
+          const prev = all[i - 1];
+          const newDay = i === 0 || dayKey(prev.created_at) !== dayKey(m.created_at);
+          // مجموعة: رسائل متتالية من نفس الشخص خلال دقيقتين
+          const first = newDay || !prev || prev.sender_id !== m.sender_id || prev.type === 'system'
+            || new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() > 120_000;
           return (
             <Fragment key={m.id}>
               {newDay && (
-                <div className="flex justify-center py-1">
-                  <span className="rounded-lg bg-surface/90 px-3 py-0.5 text-xs text-foreground-2 shadow-sm">{dayLabel(m.created_at)}</span>
+                <div className="sticky top-1 z-[1] flex justify-center py-2">
+                  <span className="rounded-full bg-surface/90 px-3 py-1 text-xs font-medium text-foreground-2 shadow-sm ring-1 ring-border/50 backdrop-blur">{dayLabel(m.created_at)}</span>
                 </div>
               )}
-              <div id={`msg-${m.id}`} className={cx('rounded-xl transition-colors duration-500', highlight === m.id && 'bg-primary/15')}>
+              <div id={`msg-${m.id}`} className={cx('rounded-xl transition-colors duration-500', first ? 'mt-2' : 'mt-0.5', highlight === m.id && 'bg-primary/15')}>
                 {m.type === 'system' ? (
-                  <div className="flex justify-center py-0.5">
-                    <span className="rounded-lg bg-surface-2/90 px-3 py-1 text-xs text-foreground-2">
-                      {systemText(m)} · <span className="ltr-nums">{fmtTime(m.created_at, i18n.language)}</span>
+                  <div className="flex justify-center py-1">
+                    <span className="flex items-center gap-1.5 rounded-full bg-surface/85 px-3 py-1 text-xs text-foreground-2 shadow-sm ring-1 ring-border/50 backdrop-blur">
+                      <span className={cx('size-1.5 rounded-full', SYSTEM_DOT[m.system_event ?? ''] ?? 'bg-primary')} />
+                      <span className="font-medium">{systemText(m)}</span> · <span className="ltr-nums">{fmtTime(m.created_at, i18n.language)}</span>
                     </span>
                   </div>
                 ) : (
                   <MessageBubble
                     m={m}
                     mine={m.sender_id === me.id}
+                    first={first}
                     mediaUrl={m.media_path ? urls[m.media_path] ?? m.local?.previewUrl : undefined}
                     replied={m.reply_to_id ? byId[m.reply_to_id] : undefined}
                     repliedName={m.reply_to_id ? nameOf(byId[m.reply_to_id]?.sender_id ?? null) : undefined}

@@ -28,3 +28,5 @@ export const ShieldIcon = (p: P) => (<svg {...base(p)}><path d="M12 3 4 6v6c0 5 
 export const BanIcon = (p: P) => (<svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>);
 export const PlusIcon = (p: P) => (<svg {...base(p)}><path d="M12 5v14M5 12h14" /></svg>);
 export const SparkIcon = (p: P) => (<svg {...base(p)}><path d="M3 17l5-5 4 4 8-8" /><path d="M15 8h5v5" /></svg>);
+export const CheckIcon = (p: P) => (<svg {...base(p)} viewBox="0 0 16 16" strokeWidth={1.8}><path d="m3 8.5 3 3 7-7" /></svg>);
+export const CheckCheckIcon = (p: P) => (<svg {...base(p)} viewBox="0 0 20 16" strokeWidth={1.8}><path d="m1.5 8.5 3 3 7-7" /><path d="m9 11 .5.5 7-7" /></svg>);

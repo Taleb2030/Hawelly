@@ -82,8 +82,8 @@ export function HomePage() {
       </header>
       <div className="space-y-4 px-4">
         {/* البطاقة الرئيسية: أفضل سعر الآن في الاتجاهين، والضغط يغيّر القائمة */}
-        <section ref={hero} className="hero-gradient relative overflow-hidden rounded-[1.75rem] p-4 text-white shadow-float">
-          <div className="mb-3 flex items-center gap-2 text-sm font-medium text-white/90">
+        <section ref={hero} className="hero-gradient relative overflow-hidden rounded-[1.75rem] p-4 shadow-card ring-1 ring-hero-ring">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-hero-fg-2">
             <SparkIcon className="size-4" />
             {t('home.bestNow')}
           </div>
@@ -123,13 +123,13 @@ function RateTile({ active, onClick, title, subtitle, rate, count }: { active: b
       onClick={onClick}
       className={cx(
         'flex flex-col items-start gap-1 rounded-2xl p-3 text-start transition duration-200 active:scale-[0.98]',
-        active ? 'bg-white/15 ring-2 ring-white/70' : 'bg-white/8 ring-1 ring-white/15 hover:bg-white/12',
+        active ? 'bg-hero-tile-active shadow-sm ring-2 ring-hero-ring-active' : 'bg-hero-tile ring-1 ring-hero-ring hover:bg-hero-tile-active',
       )}
     >
       <span className="text-sm font-semibold">{title}</span>
-      <span className="text-[11px] text-white/90">{subtitle}</span>
+      <span className="text-[11px] text-hero-fg-2">{subtitle}</span>
       <span className="ltr-nums mt-1 text-2xl font-bold tracking-tight">{shown == null ? '—' : fmtNumber(shown, 2)}</span>
-      <span className="text-[11px] text-white/90">{rate == null ? t('home.noOpen') : <>{t('currency.UM')} / 1 {t('currency.RUB')} · {t('home.openCount', { count })}</>}</span>
+      <span className="text-[11px] text-hero-fg-2">{rate == null ? t('home.noOpen') : <>{t('currency.UM')} / 1 {t('currency.RUB')} · {t('home.openCount', { count })}</>}</span>
     </button>
   );
 }

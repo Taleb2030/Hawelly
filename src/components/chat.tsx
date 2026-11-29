@@ -6,7 +6,7 @@ import { fmtClock, fmtTime } from '../lib/format';
 import type { Message } from '../lib/types';
 import { compressImage, pickImages } from '../services/camera';
 import { MAX_VOICE_BYTES, MAX_VOICE_SECONDS, RecorderError, VoiceRecorder, type Recording } from '../services/recorder';
-import { CameraIcon, ClipIcon, ClockIcon, CloseIcon, MicIcon, PauseIcon, PlayIcon, ReplyIcon, SendIcon } from './icons';
+import { CameraIcon, CheckCheckIcon, CheckIcon, ClipIcon, ClockIcon, CloseIcon, MicIcon, PauseIcon, PlayIcon, ReplyIcon, SendIcon } from './icons';
 import { Spinner, cx, useErrorText } from './ui';
 
 export type LocalState = { status: 'sending' | 'failed'; previewUrl?: string };
@@ -84,6 +84,8 @@ type BubbleProps = {
   onJump: (id: string) => void;
   onRetry: (m: ChatMessage) => void;
   onImage: (url: string) => void;
+  /** أول رسالة في مجموعة متتالية من نفس الشخص (تأخذ الزاوية المدببة) */
+  first?: boolean;
 };
 
 export function preview(m: Pick<Message, 'type' | 'body'>, t: (k: string) => string): string {
@@ -92,7 +94,7 @@ export function preview(m: Pick<Message, 'type' | 'body'>, t: (k: string) => str
   return (m.body ?? '').slice(0, 100);
 }
 
-export function MessageBubble({ m, mine, mediaUrl, replied, repliedName, onReply, onJump, onRetry, onImage }: BubbleProps) {
+export function MessageBubble({ m, mine, first = true, mediaUrl, replied, repliedName, onReply, onJump, onRetry, onImage }: BubbleProps) {
   const { t, i18n } = useTranslation();
   const rtl = i18n.dir() === 'rtl';
   const [dx, setDx] = useState(0);
@@ -131,8 +133,9 @@ export function MessageBubble({ m, mine, mediaUrl, replied, repliedName, onReply
       )}
       <div
         className={cx(
-          'relative max-w-[82%] touch-pan-y select-text rounded-2xl px-3 py-2 shadow-[0_1px_1px_rgb(0_0_0/0.08)]',
-          mine ? 'rounded-se-sm bg-chat-mine' : 'rounded-ss-sm bg-chat-theirs',
+          'relative max-w-[82%] touch-pan-y select-text rounded-[1.15rem] px-3 pt-2 pb-1.5 shadow-[0_1px_2px_rgb(15_36_33/0.10)]',
+          mine ? 'bg-chat-mine' : 'bg-chat-theirs',
+          first && (mine ? 'rounded-se-md' : 'rounded-ss-md'),
           m.local?.status === 'failed' && 'ring-1 ring-danger/40',
         )}
         style={{ transform: dx ? `translateX(${rtl ? -dx : dx}px)` : undefined, transition: dx ? 'none' : 'transform 150ms' }}
@@ -146,18 +149,18 @@ export function MessageBubble({ m, mine, mediaUrl, replied, repliedName, onReply
           <button
             type="button"
             onClick={() => onJump(replied.id)}
-            className="mb-1 block w-full rounded-lg border-s-4 border-primary bg-foreground/5 px-2 py-1 text-start text-xs"
+            className="mb-1.5 block w-full rounded-xl border-s-[3px] border-primary bg-foreground/[0.06] px-2.5 py-1.5 text-start text-xs"
           >
             <span className="block font-semibold text-link">{repliedName}</span>
-            <span className="block truncate text-foreground-2">{preview(replied, t)}</span>
+            <span dir="auto" className="block truncate text-start text-foreground-2">{preview(replied, t)}</span>
           </button>
         )}
 
-        {m.type === 'text' && <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-foreground">{m.body}</p>}
+        {m.type === 'text' && <p dir="auto" className="whitespace-pre-wrap break-words text-start text-[15.5px] leading-relaxed text-foreground">{m.body}</p>}
 
         {m.type === 'image' && (
           mediaUrl ? (
-            <button type="button" onClick={() => onImage(mediaUrl)} className="block overflow-hidden rounded-lg">
+            <button type="button" onClick={() => onImage(mediaUrl)} className="-mx-1.5 -mt-0.5 block overflow-hidden rounded-[0.9rem]">
               <img src={mediaUrl} alt={t('chat.image')} className="max-h-72 w-auto max-w-full object-cover" loading="lazy" />
             </button>
           ) : <div className="flex h-40 w-48 items-center justify-center rounded-lg bg-surface-2"><Spinner /></div>
@@ -170,7 +173,7 @@ export function MessageBubble({ m, mine, mediaUrl, replied, repliedName, onReply
           {mine && (
             m.local?.status === 'sending' ? <ClockIcon className="size-3.5" aria-label={t('chat.sending')} />
               : m.local?.status === 'failed' ? <span className="text-danger">!</span>
-              : <span className={m.read_at ? 'text-verified' : ''}>{m.read_at ? '✓✓' : '✓'}</span>
+              : m.read_at ? <CheckCheckIcon className="h-3.5 w-4 text-verified" aria-label="✓✓" /> : <CheckIcon className="size-3.5" aria-label="✓" />
           )}
         </div>
         {m.local?.status === 'failed' && (
@@ -299,50 +302,61 @@ export function Composer({ replyTo, replyName, onCancelReply, onSendText, onSend
     stopRecording(!cancelZone && recorder.current.elapsedSeconds >= 0.5);
   };
 
+  const roundBtn = 'flex size-12 shrink-0 items-center justify-center rounded-full text-white shadow-md shadow-primary/30 transition-transform active:scale-95';
+
   return (
-    <div className="border-t border-border bg-chat-bar px-2 pt-2" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
-      {notice && <div className="mb-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{notice}</div>}
+    <div className="bg-chat-bar/95 px-2.5 pt-2 backdrop-blur-xl" style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))' }}>
+      {notice && <div className="mb-2 rounded-2xl bg-danger-soft px-3 py-2 text-sm text-danger">{notice}</div>}
       {replyTo && (
-        <div className="mb-2 flex items-center gap-2 rounded-lg border-s-4 border-primary bg-surface px-3 py-1.5">
+        <div className="mb-2 flex items-center gap-2 rounded-2xl border-s-[3px] border-primary bg-surface px-3 py-2 shadow-sm ring-1 ring-border/60">
+          <ReplyIcon className="size-4 shrink-0 text-link" />
           <div className="min-w-0 flex-1 text-xs">
             <div className="font-semibold text-link">{t('chat.replyTo', { name: replyName })}</div>
-            <div className="truncate text-foreground-2">{preview(replyTo, t)}</div>
+            <div dir="auto" className="truncate text-start text-foreground-2">{preview(replyTo, t)}</div>
           </div>
-          <button onClick={onCancelReply} className="rounded-full p-1 text-muted hover:bg-surface-2" aria-label={t('common.close')}><CloseIcon className="size-4" /></button>
+          <button onClick={onCancelReply} className="flex size-8 items-center justify-center rounded-full bg-surface-2 text-muted hover:text-foreground" aria-label={t('common.close')}><CloseIcon className="size-4" /></button>
         </div>
       )}
       {attachOpen && !recording && (
         <div className="mb-2 grid grid-cols-2 gap-2">
-          <button onClick={() => pick('gallery')} className="flex items-center justify-center gap-2 rounded-xl bg-surface py-3 text-sm font-medium shadow-sm"><ClipIcon className="size-5 text-link" />{t('chat.gallery')}</button>
-          <button onClick={() => pick('camera')} className="flex items-center justify-center gap-2 rounded-xl bg-surface py-3 text-sm font-medium shadow-sm"><CameraIcon className="size-5 text-link" />{t('chat.camera')}</button>
+          <button onClick={() => pick('gallery')} className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-semibold shadow-sm ring-1 ring-border/60 active:scale-[0.98]"><ClipIcon className="size-5 text-link" />{t('chat.gallery')}</button>
+          <button onClick={() => pick('camera')} className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-semibold shadow-sm ring-1 ring-border/60 active:scale-[0.98]"><CameraIcon className="size-5 text-link" />{t('chat.camera')}</button>
         </div>
       )}
       <div className="flex items-end gap-2">
         {recording ? (
-          <div className={cx('flex min-h-11 flex-1 items-center gap-3 rounded-3xl px-4 text-sm', cancelZone ? 'bg-danger-soft text-danger' : 'bg-surface text-foreground-2')}>
+          <div className={cx('flex min-h-12 flex-1 items-center gap-3 rounded-[1.6rem] px-4 text-sm shadow-sm ring-1', cancelZone ? 'bg-danger-soft text-danger ring-danger/30' : 'bg-surface text-foreground-2 ring-border/70')}>
             <span className="size-2.5 animate-pulse rounded-full bg-red-600" />
-            <span className="ltr-nums font-mono">{fmtClock(elapsed)}</span>
+            <span className="ltr-nums font-mono font-semibold">{fmtClock(elapsed)}</span>
             <span className="flex-1 text-center text-xs text-muted">{cancelZone ? t('chat.releaseToCancel') : `${rtl ? '→' : '←'} ${t('chat.slideToCancel')}`}</span>
           </div>
         ) : (
-          <>
-            <button onClick={() => setAttachOpen((v) => !v)} className="mb-1 rounded-full p-2 text-foreground-2 hover:bg-surface-2" aria-label={t('chat.gallery')}><ClipIcon className="size-6" /></button>
+          <div className="flex min-h-12 flex-1 items-end rounded-[1.6rem] bg-surface shadow-sm ring-1 ring-border/70 transition-shadow focus-within:ring-2 focus-within:ring-primary">
+            <button onClick={() => setAttachOpen((v) => !v)} className={cx('m-1 flex size-10 shrink-0 items-center justify-center rounded-full transition-colors', attachOpen ? 'bg-primary-soft text-link' : 'text-muted hover:text-foreground')} aria-label={t('chat.gallery')} aria-expanded={attachOpen}>
+              <ClipIcon className="size-[22px]" />
+            </button>
             <textarea
               ref={area}
               value={text}
               rows={1}
+              dir="auto"
               onChange={(e) => { setText(e.target.value); onTyping(); }}
               onKeyDown={(e) => {
                 // Enter يرسل على الكمبيوتر، و Shift+Enter سطر جديد. على الهاتف Enter سطر جديد.
                 if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) { e.preventDefault(); sendText(); }
               }}
               placeholder={t('chat.placeholder')}
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border-0 bg-surface px-4 py-2.5 text-base ring-1 ring-border/70 focus:ring-2 focus:ring-primary focus:outline-none"
+              className="max-h-32 min-h-12 flex-1 resize-none border-0 bg-transparent px-1 py-3 text-start text-base text-foreground placeholder:text-muted focus:outline-none"
             />
-          </>
+            {!text.trim() && (
+              <button onClick={() => pick('camera')} className="m-1 flex size-10 shrink-0 items-center justify-center rounded-full text-muted hover:text-foreground" aria-label={t('chat.camera')}>
+                <CameraIcon className="size-[22px]" />
+              </button>
+            )}
+          </div>
         )}
         {text.trim() && !recording ? (
-          <button onClick={sendText} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-white" aria-label={t('common.send')}>
+          <button onClick={sendText} className={cx(roundBtn, 'bg-gradient-to-br from-primary to-primary-hover')} aria-label={t('common.send')}>
             <SendIcon className="size-5 rtl:rotate-180" />
           </button>
         ) : (
@@ -352,7 +366,7 @@ export function Composer({ replyTo, replyName, onCancelReply, onSendText, onSend
             onPointerUp={micUp}
             onPointerCancel={() => stopRecording(false)}
             onContextMenu={(e) => e.preventDefault()}
-            className={cx('flex size-11 shrink-0 touch-none select-none items-center justify-center rounded-full text-white transition-transform', recording ? 'scale-125 bg-red-600' : 'bg-primary')}
+            className={cx(roundBtn, 'touch-none select-none', recording ? 'scale-125 bg-red-600 shadow-red-600/40' : 'bg-gradient-to-br from-primary to-primary-hover')}
             aria-label={t('chat.holdToRecord')}
             title={t('chat.holdToRecord')}
           >
