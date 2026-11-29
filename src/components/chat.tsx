@@ -8,6 +8,7 @@ import { compressImage, pickImages } from '../services/camera';
 import { MAX_VOICE_BYTES, MAX_VOICE_SECONDS, RecorderError, VoiceRecorder, type Recording } from '../services/recorder';
 import { CameraIcon, CheckCheckIcon, CheckIcon, ClipIcon, ClockIcon, CloseIcon, MicIcon, PauseIcon, PlayIcon, ReplyIcon, SendIcon } from './icons';
 import { Spinner, cx, useErrorText } from './ui';
+import { textDir } from '../lib/textDir';
 
 export type LocalState = { status: 'sending' | 'failed'; previewUrl?: string };
 export type ChatMessage = Message & { local?: LocalState };
@@ -152,11 +153,11 @@ export function MessageBubble({ m, mine, first = true, mediaUrl, replied, replie
             className="mb-1.5 block w-full rounded-xl border-s-[3px] border-primary bg-foreground/[0.06] px-2.5 py-1.5 text-start text-xs"
           >
             <span className="block font-semibold text-link">{repliedName}</span>
-            <span dir="auto" className="block truncate text-start text-foreground-2">{preview(replied, t)}</span>
+            <span dir={textDir(replied.body)} className="block truncate text-start text-foreground-2">{preview(replied, t)}</span>
           </button>
         )}
 
-        {m.type === 'text' && <p dir="auto" className="whitespace-pre-wrap break-words text-start text-[15.5px] leading-relaxed text-foreground">{m.body}</p>}
+        {m.type === 'text' && <p dir={textDir(m.body)} className="whitespace-pre-wrap break-words text-start text-[15.5px] leading-relaxed text-foreground">{m.body}</p>}
 
         {m.type === 'image' && (
           mediaUrl ? (
@@ -312,7 +313,7 @@ export function Composer({ replyTo, replyName, onCancelReply, onSendText, onSend
           <ReplyIcon className="size-4 shrink-0 text-link" />
           <div className="min-w-0 flex-1 text-xs">
             <div className="font-semibold text-link">{t('chat.replyTo', { name: replyName })}</div>
-            <div dir="auto" className="truncate text-start text-foreground-2">{preview(replyTo, t)}</div>
+            <div dir={textDir(replyTo.body)} className="truncate text-start text-foreground-2">{preview(replyTo, t)}</div>
           </div>
           <button onClick={onCancelReply} className="flex size-8 items-center justify-center rounded-full bg-surface-2 text-muted hover:text-foreground" aria-label={t('common.close')}><CloseIcon className="size-4" /></button>
         </div>
@@ -339,7 +340,7 @@ export function Composer({ replyTo, replyName, onCancelReply, onSendText, onSend
               ref={area}
               value={text}
               rows={1}
-              dir="auto"
+              dir={textDir(text)}
               onChange={(e) => { setText(e.target.value); onTyping(); }}
               onKeyDown={(e) => {
                 // Enter يرسل على الكمبيوتر، و Shift+Enter سطر جديد. على الهاتف Enter سطر جديد.

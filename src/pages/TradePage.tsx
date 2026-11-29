@@ -13,6 +13,7 @@ import { canTrade } from '../lib/canTrade';
 import { fmtDateTime, fmtNumber, otherCurrency } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { Currency, Offer, Trade } from '../lib/types';
+import { textDir } from '../lib/textDir';
 
 type Tab = 'offers' | 'trades';
 type MyOffer = Offer & { note: string | null; created_at: string };
@@ -86,7 +87,7 @@ function MyOffers() {
                 <Badge tone={o.allow_partial ? 'teal' : 'slate'}>{o.allow_partial ? t('home.partial') : t('home.onePayment')}</Badge>
                 <span className="ltr-nums text-xs text-muted">{fmtDateTime(o.created_at, i18n.language)}</span>
               </div>
-              {o.note && <p dir="auto" className="mt-2 text-start text-sm text-foreground-2">{o.note}</p>}
+              {o.note && <p dir={textDir(o.note)} className="mt-2 text-start text-sm text-foreground-2">{o.note}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {o.status === 'open' && (
                   <>

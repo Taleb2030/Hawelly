@@ -11,6 +11,7 @@ import { must, rpc } from '../lib/api';
 import { fmtDate, fmtTime } from '../lib/format';
 import { supabase } from '../lib/supabase';
 import type { MessageType, ProfileLite, TradeStatus } from '../lib/types';
+import { textDir } from '../lib/textDir';
 
 type Conversation = {
   trade_id: string;
@@ -83,7 +84,7 @@ export function ChatListPage() {
                       <span className={cx('ltr-nums shrink-0 text-xs', c.unread ? 'font-semibold text-success' : 'text-muted')}>{timeLabel(c.last_at)}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
-                      <span dir="auto" className="truncate text-start text-sm text-muted">{last}</span>
+                      <span dir={textDir(c.last_body)} className="truncate text-start text-sm text-muted">{last}</span>
                       {c.unread > 0 && <CountBadge n={c.unread} />}
                     </span>
                   </span>

@@ -10,6 +10,7 @@ import { counterAmount, fmtAgo, fmtNumber, otherCurrency, parseAmount } from '..
 import type { Offer, ProfileLite } from '../lib/types';
 import { Avatar } from './common';
 import { Amount, Badge, Button, ErrorBox, Input, Modal, Notice, Stars, VerifiedMark, cx } from './ui';
+import { textDir } from '../lib/textDir';
 
 export type OfferWithOwner = Offer & { note: string | null; created_at: string; owner: ProfileLite | null };
 
@@ -81,7 +82,7 @@ export function OfferCard({ offer, onOpen, highlight }: { offer: OfferWithOwner;
           </span>
         )}
       </footer>
-      {offer.note && <p dir="auto" className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-start text-sm text-foreground-2">{offer.note}</p>}
+      {offer.note && <p dir={textDir(offer.note)} className="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-start text-sm text-foreground-2">{offer.note}</p>}
     </article>
   );
 }
