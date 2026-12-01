@@ -33,15 +33,15 @@ export function ProfilePage() {
       .then(({ data }) => setReason((data?.[0]?.reject_reason as string | undefined) ?? null));
   }, [me.status]);
 
-  const toggleNewOffers = (v: boolean) =>
-    settings.run(async () => { await rpc('update_my_settings', { p_notify_new_offers: v }); await refreshProfile(); return true; });
-
-  // مفتاح واحد: تشغيل (يطلب الإذن داخل اللمسة، شرط iPhone) أو إيقاف (يُحفظ على هذا الجهاز). بدون شاشة شرح (قرار 4.6)
+  // مفتاح واحد لكل الإشعارات (الرسائل والصفقات والعروض الجديدة):
+  // تشغيل = يطلب الإذن داخل اللمسة (شرط iPhone) + تفعيل إشعارات العروض الجديدة في الحساب.
+  // إيقاف = إلغاء اشتراك هذا الجهاز (يُحفظ عليه) + إيقاف إشعارات العروض الجديدة. بدون شاشة شرح (قرار 4.6)
   const togglePush = async (on: boolean) => {
     const r = await notif.run(async () => {
-      if (on) return enablePush();
-      await turnOffPush();
-      return 'default' as PushState;
+      const state = on ? await enablePush() : (await turnOffPush(), 'default' as PushState);
+      await rpc('update_my_settings', { p_notify_new_offers: on && state === 'granted' });
+      await refreshProfile();
+      return state;
     });
     if (r) setPush(r);
   };
@@ -94,11 +94,6 @@ export function ProfilePage() {
               {push === 'denied' && <p className="text-xs text-muted">{t('profile.notificationsDenied')}</p>}
               {push === 'unsupported' && <p className="text-xs text-muted">{t('profile.notificationsUnsupported')}</p>}
               <ErrorBox error={notif.error} />
-              {push === 'granted' && (
-                <div className="ms-7 border-s-2 border-border ps-3">
-                  <Toggle checked={me.notify_new_offers} onChange={toggleNewOffers} disabled={settings.busy} label={t('profile.newOffers')} />
-                </div>
-              )}
             </div>
 
             <div className="border-t border-border pt-3">
