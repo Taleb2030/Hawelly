@@ -5,7 +5,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { useAuth, useMe } from '../auth/AuthProvider';
+import i18n from '../i18n';
+import { rpc } from '../lib/api';
 import { supabase } from '../lib/supabase';
+import { askForPushOnFirstTap } from '../services/push';
 
 export type Topic = 'messages' | 'trades' | 'offers' | 'profile';
 type Payload = RealtimePostgresChangesPayload<Record<string, unknown>>;
@@ -79,6 +82,18 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       supabase.removeChannel(channel);
     };
   }, [me.id, emit, loadCounts, refreshCounts, refreshProfile]);
+
+  // الإشعارات مفعّلة افتراضياً: طلب الإذن مع أول لمسة (مرة واحدة لكل جهاز)
+  useEffect(() => askForPushOnFirstTap(), []);
+
+  // تغيير اللغة من أي مكان (زر اللغة أو الإعدادات) يُحفظ في الحساب، فتصل الإشعارات بنفس اللغة
+  useEffect(() => {
+    const onChange = (lang: string) => {
+      if (['ar', 'en', 'fr'].includes(lang)) rpc('update_my_settings', { p_language: lang }).then(refreshProfile).catch(() => undefined);
+    };
+    i18n.on('languageChanged', onChange);
+    return () => { i18n.off('languageChanged', onChange); };
+  }, [refreshProfile]);
 
   return (
     <AppDataContext.Provider value={{ activeTrades, unread, online, refreshCounts, subscribe }}>

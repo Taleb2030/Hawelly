@@ -27,7 +27,7 @@ function AuthLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="rounded-3xl bg-surface/85 shadow-float ring-1 ring-border/60 backdrop-blur-xl">{children}</div>
-        <div className="mt-6 flex justify-center"><LanguageSwitcher /></div>
+        <div className="mt-6 flex justify-center"><LanguageSwitcher up /></div>
       </div>
     </div>
   );

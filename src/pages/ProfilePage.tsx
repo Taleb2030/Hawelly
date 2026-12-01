@@ -4,14 +4,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useMe } from '../auth/AuthProvider';
 import { Avatar, TopBar } from '../components/common';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { BellIcon } from '../components/icons';
-import { Button, Card, ErrorBox, InfoRow, Modal, Notice, Segmented, Stars, Toggle, UserStatusBadge, VerifiedMark } from '../components/ui';
+import { Button, Card, ErrorBox, InfoRow, Modal, Notice, Stars, Toggle, UserStatusBadge, VerifiedMark } from '../components/ui';
 import { useAction } from '../hooks/useAsync';
-import { LANGS, type Lang } from '../i18n';
 import { rpc } from '../lib/api';
 import { fmtDate, fmtNumber } from '../lib/format';
 import { supabase } from '../lib/supabase';
-import { enablePush, pushState, type PushState } from '../services/push';
+import { enablePush, pushState, turnOffPush, type PushState } from '../services/push';
 import { ChangePasswordForm } from './AuthPages';
 
 export function ProfilePage() {
@@ -33,20 +33,19 @@ export function ProfilePage() {
       .then(({ data }) => setReason((data?.[0]?.reject_reason as string | undefined) ?? null));
   }, [me.status]);
 
-  // اللغة: الواجهة فوراً (يتغير الاتجاه بدون إعادة تحميل) + لغة الإشعارات في الحساب
-  const changeLanguage = async (lang: Lang) => {
-    await i18n.changeLanguage(lang);
-    await settings.run(async () => { await rpc('update_my_settings', { p_language: lang }); await refreshProfile(); return true; });
-  };
-
   const toggleNewOffers = (v: boolean) =>
     settings.run(async () => { await rpc('update_my_settings', { p_notify_new_offers: v }); await refreshProfile(); return true; });
 
-  // بضغطة زر فقط (شرط iPhone)، وبدون أي شاشة شرح (قرار 4.6)
-  const turnOnPush = async () => {
-    const r = await notif.run(enablePush);
+  // مفتاح واحد: تشغيل (يطلب الإذن داخل اللمسة، شرط iPhone) أو إيقاف (يُحفظ على هذا الجهاز). بدون شاشة شرح (قرار 4.6)
+  const togglePush = async (on: boolean) => {
+    const r = await notif.run(async () => {
+      if (on) return enablePush();
+      await turnOffPush();
+      return 'default' as PushState;
+    });
     if (r) setPush(r);
   };
+  const pushBlocked = push === 'unsupported' || push === 'denied' || push === null;
 
   return (
     <>
@@ -80,19 +79,26 @@ export function ProfilePage() {
 
         <Card title={t('profile.settings')}>
           <div className="space-y-4">
-            <div className="space-y-2">
+            <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-medium text-foreground-2">{t('profile.language')}</span>
-              <Segmented<Lang> value={(LANGS as readonly string[]).includes(i18n.language) ? (i18n.language as Lang) : 'ar'} onChange={changeLanguage} options={LANGS.map((l) => ({ key: l, label: t(`lang.${l}`) }))} />
+              <LanguageSwitcher />
             </div>
 
             <div className="space-y-2 border-t border-border pt-3">
-              <span className="text-sm font-medium text-foreground-2">{t('profile.notifications')}</span>
-              {push === 'granted' ? <p className="text-sm text-success">{t('profile.notificationsOn')}</p>
-                : push === 'denied' ? <p className="text-sm text-muted">{t('profile.notificationsDenied')}</p>
-                : push === 'unsupported' ? <p className="text-sm text-muted">{t('profile.notificationsUnsupported')}</p>
-                : <Button variant="primary" className="w-full" loading={notif.busy} onClick={turnOnPush}><BellIcon className="size-5" />{t('profile.enableNotifications')}</Button>}
+              <Toggle
+                checked={push === 'granted'}
+                onChange={togglePush}
+                disabled={notif.busy || pushBlocked}
+                label={<span className="flex items-center gap-2 font-medium"><BellIcon className="size-5 text-link" />{t('profile.notifications')}</span>}
+              />
+              {push === 'denied' && <p className="text-xs text-muted">{t('profile.notificationsDenied')}</p>}
+              {push === 'unsupported' && <p className="text-xs text-muted">{t('profile.notificationsUnsupported')}</p>}
               <ErrorBox error={notif.error} />
-              <Toggle checked={me.notify_new_offers} onChange={toggleNewOffers} disabled={settings.busy} label={t('profile.newOffers')} />
+              {push === 'granted' && (
+                <div className="ms-7 border-s-2 border-border ps-3">
+                  <Toggle checked={me.notify_new_offers} onChange={toggleNewOffers} disabled={settings.busy} label={t('profile.newOffers')} />
+                </div>
+              )}
             </div>
 
             <div className="border-t border-border pt-3">
