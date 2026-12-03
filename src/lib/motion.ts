@@ -57,7 +57,7 @@ export function useCountUp(value: number | null, duration = 0.8): number | null 
       onUpdate: () => setShown(Math.round(obj.v * 100) / 100),
       onComplete: () => { current.current = value; setShown(value); },
     });
-    return () => { tween.kill(); };
+    return () => { current.current = obj.v; tween.kill(); };
   }, [value, duration]);
   return shown;
 }
