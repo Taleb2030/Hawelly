@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Hawwili",
+    "name": "Rim-ex",
     "tagline": "Échangez roubles et ouguiyas en toute sécurité",
     "configMissing": "Les variables Supabase sont manquantes. Créez .env.local à partir de .env.example."
   },

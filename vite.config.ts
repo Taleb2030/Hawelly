@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'حوّلي',
-        short_name: 'حوّلي',
+        name: 'ريم-أكس',
+        short_name: 'ريم-أكس',
         description: 'تبادل الروبل والأوقية بين الطلاب الموريتانيين في روسيا',
         lang: 'ar',
         dir: 'rtl',
@@ -24,8 +24,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f8fafc',
-        theme_color: '#0f766e',
+        background_color: '#f5f8f6',
+        theme_color: '#087a55',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

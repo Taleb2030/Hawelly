@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "حوّلي",
+    "name": "ريم-أكس",
     "tagline": "تبادل الروبل والأوقية بأمان",
     "configMissing": "متغيرات Supabase غير موجودة. أنشئ ملف .env.local من .env.example."
   },

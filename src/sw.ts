@@ -39,7 +39,7 @@ self.addEventListener('push', (event) => {
       const viewing = windows.some((c) => c.visibilityState === 'visible' && new URL(c.url).pathname === url);
       if (viewing) return;
     }
-    await self.registration.showNotification(data.title || 'حوّلي', {
+    await self.registration.showNotification(data.title || 'ريم-أكس', {
       body: data.body || '',
       icon: '/icons/icon-192.png',
       badge: '/icons/badge-72.png',
