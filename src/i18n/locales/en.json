@@ -37,14 +37,14 @@
   },
   "login": {
     "title": "Sign in",
-    "username": "Username",
+    "username": "Email or username",
     "password": "Password",
     "submit": "Sign in",
     "noAccount": "Don't have an account?",
     "createAccount": "Create account",
     "forgot": "Forgot your password?",
     "forgotText": "Contact the committee to reset your password",
-    "invalid": "Wrong username or password"
+    "invalid": "Wrong email, username or password"
   },
   "signup": {
     "title": "Create account",
@@ -323,7 +323,8 @@
     "MIC_UNAVAILABLE": "The microphone isn't available.",
     "RECORDER_UNSUPPORTED": "Voice recording isn't supported in this browser.",
     "VOICE_TOO_LARGE": "The voice message is too large.",
-    "IMAGE_TOO_LARGE": "The photo is too large (10MB max)."
+    "IMAGE_TOO_LARGE": "The photo is too large (10MB max).",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again."
   },
   "viewer": {
     "zoomIn": "Zoom in",

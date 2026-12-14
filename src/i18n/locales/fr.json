@@ -37,14 +37,14 @@
   },
   "login": {
     "title": "Connexion",
-    "username": "Nom d'utilisateur",
+    "username": "E-mail ou nom d'utilisateur",
     "password": "Mot de passe",
     "submit": "Se connecter",
     "noAccount": "Pas encore de compte ?",
     "createAccount": "Créer un compte",
     "forgot": "Mot de passe oublié ?",
     "forgotText": "Contactez le comité pour réinitialiser votre mot de passe",
-    "invalid": "Nom d'utilisateur ou mot de passe incorrect"
+    "invalid": "E-mail, nom d'utilisateur ou mot de passe incorrect"
   },
   "signup": {
     "title": "Créer un compte",
@@ -323,7 +323,8 @@
     "MIC_UNAVAILABLE": "Le micro n'est pas disponible.",
     "RECORDER_UNSUPPORTED": "L'enregistrement vocal n'est pas pris en charge par ce navigateur.",
     "VOICE_TOO_LARGE": "Le message vocal est trop volumineux.",
-    "IMAGE_TOO_LARGE": "La photo est trop volumineuse (10 Mo max)."
+    "IMAGE_TOO_LARGE": "La photo est trop volumineuse (10 Mo max).",
+    "TOO_MANY_ATTEMPTS": "Trop de tentatives. Patientez quelques minutes et réessayez."
   },
   "viewer": {
     "zoomIn": "Agrandir",

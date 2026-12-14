@@ -1,10 +1,10 @@
 // الجلسة + الملف الشخصي للمستخدم.
-// الدخول باسم المستخدم وكلمة المرور، والبريد داخلي ومصنوع (A2).
+// الدخول بالبريد أو باسم المستخدم. من سجّل باسم المستخدم فقط بريده داخلي ومصنوع (A2).
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import i18n from '../i18n';
 import { AppError, rpc, toAppError } from '../lib/api';
-import { supabase, userEmail } from '../lib/supabase';
+import { supabase, userEmail, USERNAME_RE } from '../lib/supabase';
 import type { Profile } from '../lib/types';
 import { disablePush, syncPushSubscription } from '../services/push';
 
@@ -19,7 +19,7 @@ type SignUpInput = { fullName: string; username: string; password: string };
 
 type AuthContextValue = {
   state: AuthState;
-  signIn: (username: string, password: string) => Promise<'ok' | 'invalid'>;
+  signIn: (emailOrUsername: string, password: string) => Promise<'ok' | 'invalid'>;
   signUp: (input: SignUpInput) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -30,6 +30,31 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 async function fetchProfile(userId: string): Promise<MyProfile | null> {
   const { data } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle<MyProfile>();
   return data ?? null;
+}
+
+/** null = بيانات غير صحيحة */
+async function passwordSession(email: string, password: string): Promise<Session | null> {
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error && /fetch|network/i.test(error.message)) throw new AppError('NETWORK');
+  if (error?.code === 'over_request_rate_limit') throw new AppError('TOO_MANY_ATTEMPTS');
+  return data.session;
+}
+
+/** اسم مستخدم لحساب بريده حقيقي: الخادم يعرف البريد ويعيد الجلسة فقط (Edge Function ‏username-login) */
+async function usernameSession(username: string, password: string): Promise<Session | null> {
+  const { data: tokens, error } = await supabase.functions.invoke<{ access_token: string; refresh_token: string }>(
+    'username-login', { body: { username, password } },
+  );
+  if (error) {
+    if (error.name === 'FunctionsFetchError') throw new AppError('NETWORK');
+    const status = (error as { context?: Response }).context?.status ?? 0;
+    if (status === 429) throw new AppError('TOO_MANY_ATTEMPTS');
+    if (status >= 500) throw new AppError('UNKNOWN');
+  }
+  if (error || !tokens) return null;
+  const { data, error: sessionError } = await supabase.auth.setSession(tokens);
+  if (sessionError) throw toAppError(sessionError);
+  return data.session;
 }
 
 /** لغة الإشعارات تتبع لغة الواجهة */
@@ -93,18 +118,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, [resolveSession]);
 
-  const signIn = useCallback<AuthContextValue['signIn']>(async (username, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email: userEmail(username), password });
-    if (error || !data.session) {
-      if (error && /fetch|network/i.test(error.message)) throw new AppError('NETWORK');
-      return 'invalid';
+  const signIn = useCallback<AuthContextValue['signIn']>(async (emailOrUsername, password) => {
+    const id = emailOrUsername.trim().toLowerCase();
+    let session: Session | null;
+    if (id.includes('@') && !id.endsWith('hawwili.app')) {
+      session = await passwordSession(id, password);
+    } else {
+      session = await passwordSession(userEmail(id), password);
+      if (!session && USERNAME_RE.test(id)) session = await usernameSession(id, password);
     }
-    const profile = await fetchProfile(data.session.user.id);
+    if (!session) return 'invalid';
+    const profile = await fetchProfile(session.user.id);
     if (!profile) {
       await supabase.auth.signOut();
       return 'invalid';
     }
-    await resolveSession(data.session);
+    await resolveSession(session);
     return 'ok';
   }, [resolveSession]);
 
